@@ -4,17 +4,21 @@
 [![rank](https://make.fun/badge/boost-x-daily-20261219-2000/nocteaquilaeking/makefun-boost-x-20261219/rank.svg)](https://make.fun/bounty/boost-x-daily-20261219-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261219-2000)
 [![reward](https://make.fun/badge/boost-x-daily-20261219-2000/nocteaquilaeking/makefun-boost-x-20261219/reward.svg)](https://make.fun/bounty/boost-x-daily-20261219-2000?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261219-2000)
 
-Entry for the make.fun boost-x daily bounty: quote posts from @Nocte_King answering
-@makefunai pool posts, listed in POSTS.json. Score is 2 points per repost and quote
-plus 1 point per like on those posts.
+This repository holds one entry for the daily boost-x bounty on make.fun.
+The entry itself is a short list, kept in POSTS.json, of quote posts made
+from @Nocte_King. Every listed post answers a different @makefunai pool
+post, and the bounty ranks entries by the engagement those posts gather:
+reposts and quotes count double, likes count single. Two of the four
+allowed posts are listed so far, added one at a time as each went live.
 
-## Run it
+## Running the entry program
 
 ```sh
 mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
 
-Validates POSTS.json, copies it to out/POSTS.json and exits 0.
+The program checks that POSTS.json names one to four distinct X post
+addresses, copies the file into the output folder, and exits with code 0.
 
 ---
 

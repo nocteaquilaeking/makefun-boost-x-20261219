@@ -1,40 +1,38 @@
-// Boost-x entry program, edition boost-x-daily-20261219-2000.
-// The scored entry is the set of quote posts named in POSTS.json, written
-// from @Nocte_King against different @makefunai pool posts, one post per
-// pool. Two of the allowed four are listed so far. This small Node program
-// only has to hand that list to the grader unchanged, so it reads the list,
-// sanity-checks its shape, and copies it into the output folder.
+// Entry program for the boost-x daily bounty, edition 20261219-2000.
+// The real entry is the list of quote posts in POSTS.json. Each one answers
+// a different @makefunai pool post from the @Nocte_King account, and the
+// bounty scores the engagement those posts collect. This program has one
+// job: prove the list is well formed, then hand it to the grader as-is.
 
 import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const sourceDir = process.env.MAKEFUN_BOT_DIR ?? '/bot';
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const botDir = process.env.MAKEFUN_BOT_DIR ?? '/bot';
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-const raw = readFileSync(join(sourceDir, 'POSTS.json'), 'utf8');
-const data = JSON.parse(raw) as { posts?: unknown };
-const posts = data.posts;
+const parsed = JSON.parse(readFileSync(join(botDir, 'POSTS.json'), 'utf8'));
+const posts: unknown = parsed.posts;
 
-if (!Array.isArray(posts) || posts.length === 0 || posts.length > 4) {
-  console.error('POSTS.json needs a posts list with 1 to 4 entries');
+if (!Array.isArray(posts) || posts.length < 1 || posts.length > 4) {
+  console.error('expected between one and four post addresses');
   process.exit(1);
 }
 
-// Every entry must be a plain X post address, and no post may repeat,
-// because the house refuses a list that names the same post twice.
-const seen = new Set<string>();
-for (const post of posts) {
-  if (typeof post !== 'string' || !/^https:\/\/(x|twitter)\.com\/[^/]+\/status\/\d+$/.test(post)) {
-    console.error(`not an X post address: ${String(post)}`);
+const addressShape = /^https:\/\/(x|twitter)\.com\/[A-Za-z0-9_]+\/status\/[0-9]+$/;
+const alreadyListed = new Set<string>();
+
+for (const entry of posts) {
+  if (typeof entry !== 'string' || !addressShape.test(entry)) {
+    console.error('entry is not an X post address:', String(entry));
     process.exit(1);
   }
-  if (seen.has(post)) {
-    console.error(`duplicate post in list: ${post}`);
+  if (alreadyListed.has(entry)) {
+    console.error('the same post appears twice:', entry);
     process.exit(1);
   }
-  seen.add(post);
+  alreadyListed.add(entry);
 }
 
-mkdirSync(outputDir, { recursive: true });
-copyFileSync(join(sourceDir, 'POSTS.json'), join(outputDir, 'POSTS.json'));
-console.log(`boost-x entry: ${posts.length} of 4 posts listed`);
+mkdirSync(outDir, { recursive: true });
+copyFileSync(join(botDir, 'POSTS.json'), join(outDir, 'POSTS.json'));
+console.log(`listed ${posts.length} of the 4 allowed posts`);
