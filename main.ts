@@ -1,47 +1,52 @@
-// Boost-x entry validator, edition 20261219-2000 (the last boost-x edition
-// entered here). POSTS.json carries the actual entry: quote posts from
-// @Nocte_King, each answering a different @makefunai pool post. Engagement
-// on those posts is what the bounty scores, so this program only has to
-// prove the list is well formed and copy it to the output folder unchanged.
+// Final validator for the boost-x entry, edition 20261219-2000.
+// Four quote posts from @Nocte_King now sit in POSTS.json, each one
+// answering a different @makefunai pool post, and that list is the
+// whole entry. The bounty scores the engagement those posts gather,
+// so this program's only job is to prove the list is well formed and
+// hand an unchanged copy to the output folder.
+//
+// This edition is the last boost-x entry from this account. Later
+// editions are being skipped on purpose, so the list stops at four.
 
 import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const sourceDir = process.env.MAKEFUN_BOT_DIR ?? '/bot';
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-const MAX_POSTS = 4;
+const POST_LIMIT = 4;
 
-const document: unknown = JSON.parse(
+const parsed: unknown = JSON.parse(
   readFileSync(join(sourceDir, 'POSTS.json'), 'utf8'),
 );
-const posts =
-  document !== null && typeof document === 'object' && 'posts' in document
-    ? (document as { posts: unknown }).posts
+const listed =
+  parsed !== null && typeof parsed === 'object' && 'posts' in parsed
+    ? (parsed as { posts: unknown }).posts
     : undefined;
 
-if (!Array.isArray(posts) || posts.length === 0 || posts.length > MAX_POSTS) {
-  console.error(`POSTS.json must list between 1 and ${MAX_POSTS} posts`);
+if (!Array.isArray(listed) || listed.length === 0 || listed.length > POST_LIMIT) {
+  console.error(`POSTS.json must name between 1 and ${POST_LIMIT} posts`);
   process.exit(1);
 }
 
-const postAddress = /^https:\/\/(x|twitter)\.com\/[A-Za-z0-9_]+\/status\/[0-9]+$/;
-const seen = new Set<string>();
+const addressShape = /^https:\/\/(x|twitter)\.com\/[A-Za-z0-9_]+\/status\/[0-9]+$/;
+const alreadySeen = new Set<string>();
 
-for (const post of posts) {
-  if (typeof post !== 'string' || !postAddress.test(post)) {
-    console.error('not an X post address:', String(post));
+for (const entry of listed) {
+  if (typeof entry !== 'string' || !addressShape.test(entry)) {
+    console.error('not an X post address:', String(entry));
     process.exit(1);
   }
-  if (seen.has(post)) {
-    console.error('duplicate post address:', post);
+  if (alreadySeen.has(entry)) {
+    console.error('the same post is listed twice:', entry);
     process.exit(1);
   }
-  seen.add(post);
+  alreadySeen.add(entry);
 }
 
 mkdirSync(outputDir, { recursive: true });
 copyFileSync(join(sourceDir, 'POSTS.json'), join(outputDir, 'POSTS.json'));
-const remaining = MAX_POSTS - posts.length;
+
+const openSlots = POST_LIMIT - listed.length;
 console.log(
-  `entry lists ${posts.length} of ${MAX_POSTS} allowed posts (${remaining} slot${remaining === 1 ? '' : 's'} left)`,
+  `entry complete: ${listed.length} of ${POST_LIMIT} allowed posts listed, ${openSlots} slot${openSlots === 1 ? '' : 's'} unused`,
 );
