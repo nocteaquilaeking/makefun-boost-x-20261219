@@ -8,8 +8,9 @@ This repository holds one entry for the daily boost-x bounty on make.fun.
 The entry itself is a short list, kept in POSTS.json, of quote posts made
 from @Nocte_King. Every listed post answers a different @makefunai pool
 post, and the bounty ranks entries by the engagement those posts gather:
-reposts and quotes count double, likes count single. Two of the four
+reposts and quotes count double, likes count single. Three of the four
 allowed posts are listed so far, added one at a time as each went live.
+This is the last boost-x edition entered from this account.
 
 ## Running the entry program
 
