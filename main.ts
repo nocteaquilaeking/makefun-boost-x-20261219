@@ -1,7 +1,8 @@
 // Boost-x entry program, edition boost-x-daily-20261219-2000.
-// The scored entry is the quote post named in POSTS.json, written from
-// @Nocte_King against a @makefunai pool post. This small Node program only
-// has to hand that list to the grader unchanged, so it reads the list,
+// The scored entry is the set of quote posts named in POSTS.json, written
+// from @Nocte_King against different @makefunai pool posts, one post per
+// pool. Two of the allowed four are listed so far. This small Node program
+// only has to hand that list to the grader unchanged, so it reads the list,
 // sanity-checks its shape, and copies it into the output folder.
 
 import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
@@ -36,3 +37,4 @@ for (const post of posts) {
 
 mkdirSync(outputDir, { recursive: true });
 copyFileSync(join(sourceDir, 'POSTS.json'), join(outputDir, 'POSTS.json'));
+console.log(`boost-x entry: ${posts.length} of 4 posts listed`);
